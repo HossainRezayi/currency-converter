@@ -4,19 +4,27 @@ import { useEffect, useState } from "react";
 
 export default function App() {
   const [amount, setAmount] = useState(100);
-  const [from, setFrom] = useState("EUR");
-  const [to, setTo] = useState("USD");
+  const [fromCur, setFromCur] = useState("CAD");
+  const [toCur, setToCur] = useState("USD");
+  const [converter, setConverter] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(function () {
-    async function fetchCurrency() {
-      const res = await fetch(
-        `https://api.frankfurter.app/latest?amount=${amount}&from=${from}&to=${to}`
-      );
-      const data = res.json();
-      console.log(data);
-    }
-    fetchCurrency();
-  }, []);
+  useEffect(
+    function () {
+      async function convert() {
+        setIsLoading(true);
+        const res = await fetch(
+          `https://api.frankfurter.app/latest?amount=${amount}&from=${fromCur}&to=${toCur}`
+        );
+        const data = await res.json();
+        setConverter(data.rates[toCur]);
+        setIsLoading(false);
+      }
+      if (fromCur === toCur) return setConverter(amount);
+      convert();
+    },
+    [amount, toCur, fromCur]
+  );
 
   return (
     <div>
@@ -24,20 +32,31 @@ export default function App() {
         type="text"
         value={amount}
         onChange={(e) => setAmount(Number(e.target.value))}
+        disabled={isLoading}
       />
-      <select value={from} onChange={(e) => setFrom(e.target.value)}>
+      <select
+        value={fromCur}
+        onChange={(e) => setFromCur(e.target.value)}
+        disabled={isLoading}
+      >
         <option value="USD">USD</option>
         <option value="EUR">EUR</option>
         <option value="CAD">CAD</option>
         <option value="INR">INR</option>
       </select>
-      <select value={to} onChange={(e) => setTo(e.target.value)}>
+      <select
+        value={toCur}
+        onChange={(e) => setToCur(e.target.value)}
+        disabled={isLoading}
+      >
         <option value="USD">USD</option>
         <option value="EUR">EUR</option>
         <option value="CAD">CAD</option>
         <option value="INR">INR</option>
       </select>
-      <p>OUTPUT</p>
+      <p>
+        {converter} {toCur}
+      </p>
     </div>
   );
 }
